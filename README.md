@@ -1,86 +1,107 @@
-# 8 Implementation of error detection using CRC CCITT [16 bit] technique
-
-# CRC-16 Bit Error Detection 
+# 8 Implementation of Error Detection Using CRC-CCITT [16-bit] Technique
 
 ## 🧠 AIM
-To write a program for error detection using the Cyclic Redundancy Check (CRC-16 bit) technique.
+To write a program for error detection using the Cyclic Redundancy Check (CRC) technique.
 
 ## 🛠️ EQUIPMENTS REQUIRED
 1. Personal Computer  
-2. C++ Compiler
+2. C Compiler (`gcc` / Code::Blocks)
 
 ## 📋 ALGORITHM
 1. Open Code::Blocks application and create a new file.  
-2. Type the code provided below.  
-3. Save the file with a `.c` extension in the desired location.  
-4. Run the program using **Build and Run**.  
-5. Provide polynomial values to generate the output polynomial using the CRC error detection technique.  
-6. The output polynomial is obtained through this technique.
+2. Type the CRC error detection program.  
+3. Save the file with a `.c` extension ([`crc_ccitt.c`](./crc_ccitt.c)).  
+4. Build and run the program.  
+5. Provide data polynomial values to compute the checksum and codeword, and test error detection by flipping a bit.
 
 ## 💻 PROGRAM
+> Source File: [`crc_ccitt.c`](./crc_ccitt.c)
 
 ```c
-#include<stdio.h>
-#include<string.h>
-#define Nstrlen(g)
+#include <stdio.h>
+#include <string.h>
+
+#define N ((int)strlen(g))
 
 char t[128], cs[128], g[] = "111";
 int a, e, c;
 
-void xor() {
-    for(c = 1; c < N; c++)
+void xor_op(void) {
+    for (c = 1; c < N; c++) {
         cs[c] = ((cs[c] == g[c]) ? '0' : '1');
+    }
 }
 
-void crc() {
-    for(e = 0; e < N; e++)
+void crc(void) {
+    for (e = 0; e < N; e++) {
         cs[e] = t[e];
+    }
     do {
-        if(cs[0] == '1')
-            xor();
-        for(c = 0; c < N - 1; c++)
+        if (cs[0] == '1') {
+            xor_op();
+        }
+        for (c = 0; c < N - 1; c++) {
             cs[c] = cs[c + 1];
+        }
         cs[c] = t[e++];
-    } while(e <= a + N - 1);
+    } while (e <= a + N - 1);
+    cs[N - 1] = '\0';
 }
 
-void main() {
-    printf("\nEnter poly: ");
-    scanf("%s", t);
-    printf("\nGen poly is: %s", g);
-    a = strlen(t);
-    for(e = a; e < a + N - 1; e++)
+int main(void) {
+    printf("Enter data polynomial: ");
+    fflush(stdout);
+    if (scanf("%100s", t) != 1) {
+        return 1;
+    }
+    printf("Generator polynomial is: %s\n", g);
+    a = (int)strlen(t);
+    for (e = a; e < a + N - 1; e++) {
         t[e] = '0';
-    printf("\nModified t[u]: %s", t);
+    }
+    t[a + N - 1] = '\0';
+    printf("Modified data word (padded): %s\n", t);
+
     crc();
-    printf("\nChecksum is: %s", cs);
-    for(e = a; e < a + N - 1; e++)
+    printf("Checksum is: %s\n", cs);
+
+    for (e = a; e < a + N - 1; e++) {
         t[e] = cs[e - a];
-    printf("\nFinal code word is: %s", t);
-    printf("\nTest error detection 0(yes) 1(no)?: ");
-    scanf("%d", &e);
-    if(e == 0) {
+    }
+    t[a + N - 1] = '\0';
+    printf("Final codeword is: %s\n", t);
+
+    printf("Test error detection 0(yes) 1(no)?: ");
+    fflush(stdout);
+    if (scanf("%d", &e) != 1) {
+        return 1;
+    }
+    if (e == 0) {
+        int pos;
         printf("Enter position where error is to be inserted: ");
-        scanf("%d", &e);
-        t[e] = (t[e] == '0') ? '1' : '0';
+        fflush(stdout);
+        if (scanf("%d", &pos) != 1 || pos < 0 || pos >= a + N - 1) {
+            printf("Invalid position.\n");
+            return 1;
+        }
+        t[pos] = (t[pos] == '0') ? '1' : '0';
         printf("Erroneous data: %s\n", t);
     }
+
     crc();
-    for(e = 0; (e < N - 1) && (cs[e] != '1'); e++);
-    if(e < N - 1)
-        printf("Error detected");
-    else
-        printf("No error detected");
+    for (e = 0; (e < N - 1) && (cs[e] != '1'); e++);
+    if (e < N - 1) {
+        printf("Error detected\n");
+    } else {
+        printf("No error detected\n");
+    }
 
-
-
+    return 0;
 }
+```
 
 ## 💻 OUTPUT
+![CRC Error Detection Output](./exp8_output.png)
 
-<img width="724" height="331" alt="image" src="https://github.com/user-attachments/assets/1f5d9e2b-ad28-4b27-8d96-a50fc26f9752" />
-
-
-
-
-
+## ✅ RESULT
+Thus, the error detection using CRC technique is implemented, compiled, and verified successfully.
